@@ -2,6 +2,7 @@
 name: review-pr
 description: Review a GitHub pull request using the gh CLI for both the diff and the PR description as context. Requires a PR number, URL, or branch as the argument. Orchestrates parallel sub-agents plus a validator, same pipeline as review-diff.
 disable-model-invocation: true
+model: opus
 allowed-tools: Agent AskUserQuestion Bash Read Grep Glob mcp__claude_ai_Atlassian_Rovo__getJiraIssue
 ---
 

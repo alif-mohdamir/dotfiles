@@ -2,7 +2,8 @@
 name: review-bugs-logic
 description: Bugs and logic specialist for parallel code review. Finds incorrect logic, off-by-one errors, nil/null dereferences, race conditions, unhandled error paths, and code that doesn't match the author's intent.
 tools: Read, Grep, Glob
-model: sonnet
+model: opus
+effort: high
 color: red
 ---
 

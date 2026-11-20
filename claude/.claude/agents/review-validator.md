@@ -3,6 +3,7 @@ name: review-validator
 description: Validator for parallel code-review pipelines. Verifies findings against current source, scores confidence 0-100 and severity (low|med|high), runs coverage and subsumption checks, assigns action verdicts for Suggestions.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 color: purple
 ---
 

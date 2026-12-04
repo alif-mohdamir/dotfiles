@@ -128,8 +128,9 @@ These apply to every sub-agent, the slim agent, and the validator. Pass them alo
 
 - **Read from the review root**, never the user's working copy. All Read/Grep/Glob and all
   blame target it, and verification confirms each issue at the PR head.
-- In a jj review root, `git` is blocked. Blame with `jj file annotate FILE` (no revset),
-  never `git blame`.
+- Run blame from inside the review root, since Bash starts in the user's working copy:
+  `cd <review root> && git blame -L START,END FILE`. In a jj review root `git` is blocked,
+  so use `cd <review root> && jj file annotate FILE` (no revset).
 - **The PR description is intent, not proof.** Verify behavior against the diff and source.
   A gap between what the diff does and what the description claims is itself a finding.
 

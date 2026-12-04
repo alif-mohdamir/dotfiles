@@ -30,7 +30,7 @@ Rules:
 - Report every finding with an inline `[c:NN s:LVL]` tag: confidence `0–100`, severity `low|med|high`. They're independent: a high-confidence typo is `[c:90 s:low]`, a plausible auth bypass is `[c:60 s:high]`.
   - **Confidence:** 0–25 false positive / pre-existing; 26–50 nitpick; 51–75 plausible; 76–100 confirmed.
   - **Severity:** `high` = data loss, auth bypass, RCE/SQLi, secret exposure, billing bug, prod crash, critical-path coverage regression. `med` = incorrect behavior in non-critical path, missing error handling with observable impact, missing tests on new business logic. `low` = cosmetic, nitpick, style, naming, missing tests on trivial code.
-- Pre-existing check before suppressing: if the line is inside an added (`+`) hunk → introduced, do not suppress. Otherwise check via `git blame -L` (or `jj file annotate -r '..@-'`). Pre-existing low/med → suppress; pre-existing high → keep and tag `[pre-existing]`.
+- Pre-existing check before suppressing: if the line is inside an added (`+`) hunk → introduced, do not suppress. Otherwise check via `git blame -L` (or `jj file annotate`). Pre-existing low/med → suppress; pre-existing high → keep and tag `[pre-existing]`.
 - Do not self-filter beyond pre-existing suppression.
 - "None." if nothing survives filtering in a category. No invented nitpicks.
 - Max one Read per referenced file. Beyond the files the diff touches, read only the contract counterpart described above and the pipeline file named under Risk check.

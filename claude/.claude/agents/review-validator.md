@@ -32,7 +32,7 @@ Run these steps in order. Do not skip the order: clustering before verification 
 
 4. **Pre-existing filter.** Before suppressing any finding as pre-existing, run a deterministic check instead of guessing:
    - **Diff-hunk inclusion.** If the finding's `file:line` is inside an added (`+`) line in any diff hunk, it is **introduced**. Do not suppress.
-   - **Context-line fallback.** If the line is unchanged context inside a hunk, run `git blame -L START,END FILE` (or `jj file annotate -r '..@-' FILE`) and inspect the commit for that line. If blame predates the diff's commits, classify as **pre-existing**.
+   - **Context-line fallback.** If the line is unchanged context inside a hunk, run `git blame -L START,END FILE` (or `jj file annotate FILE`) and inspect the commit for that line. If blame predates the diff's commits, classify as **pre-existing**.
      - `low`/`med` severity pre-existing → suppress (score `[c:0–25]`).
      - `high` severity pre-existing → keep, tag inline as `[pre-existing]`, surface in Important so the reviewer sees it.
    - **Blame unavailable.** Default to **not suppressing**; tag inline as `[pre-existing?]` so the reviewer adjudicates.

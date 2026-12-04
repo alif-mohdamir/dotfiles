@@ -21,7 +21,7 @@ Capture the diff. `$ARGUMENTS`, if given, overrides the default base: a jj revse
 back to `trunk()` / `origin/main`.
 
 ```
-!`BASE="$ARGUMENTS"; if [ -d .jj ]; then jj diff --no-pager --from "fork_point(${BASE:-trunk()} | @-)" --to '@-'; else git --no-pager diff "${BASE:-origin/main}...HEAD"; fi`
+!`BASE="$ARGUMENTS"; if jj root >/dev/null 2>&1; then jj diff --no-pager --from "fork_point(${BASE:-trunk()} | @-)" --to '@-'; else git --no-pager diff "${BASE:-origin/main}...HEAD"; fi`
 ```
 
 ## Slim target

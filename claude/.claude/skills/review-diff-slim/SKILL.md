@@ -16,7 +16,7 @@ Single-pass review of branch changes vs a base, run as the `review-slim` agent: 
 Both branches exclude the working copy to match `git diff <base>...HEAD`. If an argument was provided (`$ARGUMENTS`), it overrides the default base: a jj revset/bookmark or a git revision. Empty falls back to `trunk()` / `origin/main`.
 
 ```
-!`BASE="$ARGUMENTS"; if [ -d .jj ]; then jj diff --no-pager --from "fork_point(${BASE:-trunk()} | @-)" --to '@-'; else git --no-pager diff "${BASE:-origin/main}...HEAD"; fi`
+!`BASE="$ARGUMENTS"; if jj root >/dev/null 2>&1; then jj diff --no-pager --from "fork_point(${BASE:-trunk()} | @-)" --to '@-'; else git --no-pager diff "${BASE:-origin/main}...HEAD"; fi`
 ```
 
 ## No-op guard

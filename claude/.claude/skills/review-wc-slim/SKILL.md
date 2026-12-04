@@ -16,7 +16,7 @@ Single-pass review of uncommitted changes, run as the `review-slim` agent: no pa
 Git branch covers staged + unstaged + untracked to match `jj diff`:
 
 ```
-!`if [ -d .jj ]; then jj diff --no-pager; else git --no-pager diff HEAD; git ls-files --others --exclude-standard | while read -r f; do git --no-pager diff --no-index -- /dev/null "$f" || true; done; fi`
+!`if jj root >/dev/null 2>&1; then jj diff --no-pager; else git --no-pager diff HEAD; git ls-files --others --exclude-standard | while read -r f; do git --no-pager diff --no-index -- /dev/null "$f" || true; done; fi`
 ```
 
 ## No-op guard

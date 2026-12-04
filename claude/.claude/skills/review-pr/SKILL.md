@@ -89,11 +89,12 @@ parent directory.
 repo=$(basename "$(git rev-parse --show-toplevel)")
 slug=${headRefName//\//-}; dir="../.pr-review-$repo-$slug"
 git fetch origin "pull/$number/head"
+head=$(git rev-parse FETCH_HEAD)                       # FETCH_HEAD is per-worktree; $dir has its own
 if git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
-  git -C "$dir" checkout --detach FETCH_HEAD          # reuse
+  git -C "$dir" checkout --detach "$head"              # reuse
 else
   git worktree prune; rm -rf "$dir"                    # clear stale
-  git worktree add --detach "$dir" FETCH_HEAD
+  git worktree add --detach "$dir" "$head"
 fi
 ```
 

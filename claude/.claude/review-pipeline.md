@@ -31,6 +31,17 @@ Before the size gate and triage, remove these from the diff and list them in tri
 
 Sub-agents receive the pruned diff only.
 
+## Risk signals
+
+The changes where a missed defect costs the most. Other stages name entries from this list
+instead of repeating it.
+
+- **auth**: authn, authz, session, crypto, or secret handling.
+- **validation**: validation of untrusted input.
+- **data writes**: persistent data writes or deletes.
+- **money**: money or billing.
+- **migrations**: schema or data migrations.
+
 ## Size gate
 
 Decide slim vs full by scope, not line count alone. Every count below is measured on the
@@ -41,8 +52,8 @@ Decide slim vs full by scope, not line count alone. Every count below is measure
 - **50–200 changed lines**: Slim target if localized (≤3 files, single subsystem, one type
   of change: refactor, rename, isolated bug fix, doc/comment). Otherwise full pipeline.
   Escalate to full if the diff touches multiple subsystems, mixes concerns (logic +
-  security + tests), adds new business logic or public APIs, or modifies auth,
-  data-mutation, or validation paths.
+  security + tests), adds new business logic or public APIs, or modifies code under the
+  **auth**, **data writes**, or **validation** risk signals.
 
 ## Triage
 
@@ -86,13 +97,13 @@ override this stage and run every agent unconditionally.
 - Path matches `auth|authn|authz|crypto|session|token|password|secret|sql|exec|sanitize|validate|cors|csrf|jwt|oauth|webhook|cookie|tls|x509`.
 - Added lines touch `os/exec`, `database/sql`, raw SQL, `eval`, `unsafe`, template rendering with user input, deserialization, file path joins from request data, or new HTTP/RPC handlers.
 - New external input surface (request body, query param, header, env var from untrusted source).
-- Size-gate escalation mentions auth, validation, or data mutation. Security is forced on regardless of keyword match.
+- Size-gate escalation cites the **auth**, **validation**, or **data writes** risk signal. Security is forced on regardless of keyword match.
 
 **Run Test Coverage if any of**:
 
 - Net-new function, method, or public API in non-test, non-doc files.
 - New or modified branching, business logic, error handling, or validation in production code.
-- Critical path touched (auth, data mutation, validation, money/billing, migration).
+- Code under any of the **auth**, **validation**, **data writes**, **money**, or **migrations** risk signals.
 - Size gate chose full because the diff mixes concerns or adds business logic.
 
 **Skip Test Coverage when**: comment/doc-only, pure rename/move, formatting, dependency

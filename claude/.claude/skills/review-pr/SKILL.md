@@ -34,7 +34,26 @@ that field and would turn the first call into `NO_PR_FOUND`.
 ```
 !`gh pr view $ARGUMENTS --json number,title,url,author,baseRefName,headRefName,headRefOid,mergeable,mergeStateStatus,body --jq '"PR #\(.number): \(.title)\nURL: \(.url)\nAuthor: \(.author.login)\nBase: \(.baseRefName)  ←  Head: \(.headRefName) (\(.headRefOid))\nMergeable: \(.mergeable)  State: \(.mergeStateStatus)\n\nDescription:\n\(.body)"' 2>/dev/null || echo NO_PR_FOUND`
 !`gh pr view $ARGUMENTS --json closingIssuesReferences --jq '"Closing issues: \(.closingIssuesReferences | map(.url) | join(" ") | if . == "" then "none" else . end)"' 2>/dev/null || echo "Closing issues: unavailable"`
+!`gh repo view --json url --jq '"Local repo: \(.url)"' 2>/dev/null || echo "Local repo: unknown"`
 ```
+
+If the PR's `URL` does not start with `<Local repo>/pull/`, the checkout must come from a
+clone of the PR's repo: it fetches `pull/<number>/head` from `origin`, and this clone's
+`origin` holds a different PR with that number. Look for one in `$LOCAL_WORKSPACES`, with
+`want` set to the `OWNER/REPO` from the PR's URL:
+
+```bash
+want=OWNER/REPO; name=${want#*/}
+echo "$LOCAL_WORKSPACES" | tr ' ' '\n' | while read -r w; do
+  w=${w/#\~/$HOME}; d="$w/$name"
+  [ -d "$d" ] || continue
+  [ "$(cd "$d" && gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)" = "$want" ] && { echo "$d"; break; }
+done
+```
+
+If it prints a path, `cd` there and re-run **VCS** before **Isolated checkout**; the `gh`
+calls already resolve the PR from its URL. If it prints nothing, stop and tell the user to
+run `/review-pr` from a clone of the PR's repo. Record the clone used in triage.
 
 The description is the **change description** the pipeline's Triage and Aggregation stages
 refer to.

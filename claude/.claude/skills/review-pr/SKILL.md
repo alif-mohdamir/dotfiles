@@ -27,10 +27,13 @@ continue with it in place of `$ARGUMENTS`.
 ## PR metadata
 
 One `gh pr view` call: description (context) plus the head/merge fields the checkout needs
-(`number`, `headRefName`, `headRefOid`, `mergeStateStatus`).
+(`number`, `headRefName`, `headRefOid`, `mergeStateStatus`), and the PR URL that **Linked
+tickets** reads. Closing issues come from a second call, because gh before 2.72 rejects
+that field and would turn the first call into `NO_PR_FOUND`.
 
 ```
-!`gh pr view $ARGUMENTS --json number,title,author,baseRefName,headRefName,headRefOid,mergeable,mergeStateStatus,body --jq '"PR #\(.number): \(.title)\nAuthor: \(.author.login)\nBase: \(.baseRefName)  ←  Head: \(.headRefName) (\(.headRefOid))\nMergeable: \(.mergeable)  State: \(.mergeStateStatus)\n\nDescription:\n\(.body)"' 2>/dev/null || echo NO_PR_FOUND`
+!`gh pr view $ARGUMENTS --json number,title,url,author,baseRefName,headRefName,headRefOid,mergeable,mergeStateStatus,body --jq '"PR #\(.number): \(.title)\nURL: \(.url)\nAuthor: \(.author.login)\nBase: \(.baseRefName)  ←  Head: \(.headRefName) (\(.headRefOid))\nMergeable: \(.mergeable)  State: \(.mergeStateStatus)\n\nDescription:\n\(.body)"' 2>/dev/null || echo NO_PR_FOUND`
+!`gh pr view $ARGUMENTS --json closingIssuesReferences --jq '"Closing issues: \(.closingIssuesReferences | map(.url) | join(" ") | if . == "" then "none" else . end)"' 2>/dev/null || echo "Closing issues: unavailable"`
 ```
 
 The description is the **change description** the pipeline's Triage and Aggregation stages

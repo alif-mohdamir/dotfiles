@@ -118,10 +118,10 @@ stale against base).
 ## Slim target
 
 Launch the `review-slim` agent (`subagent_type: review-slim`) with the pruned PR diff, the
-PR description, and the review root. Apply the **Overrides** below to it as well, format per
-the pipeline's Aggregation stage, then stop unless the Size gate says to escalate. Do
-**not** invoke the `review-diff-slim` skill: it recomputes a local branch diff against the
-working copy, not the PR head.
+PR description, the recorded decisions, and the review root. Apply the **Overrides** below
+to it as well, format per the pipeline's Aggregation stage, then stop unless the Size gate
+says to escalate. Do **not** invoke the `review-diff-slim` skill: it recomputes a local
+branch diff against the working copy, not the PR head.
 
 ## Overrides
 

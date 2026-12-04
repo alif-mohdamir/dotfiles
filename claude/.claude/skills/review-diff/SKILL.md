@@ -27,7 +27,8 @@ back to `trunk()` / `origin/main`.
 ## Slim target
 
 Launch the `review-slim` agent (`subagent_type: review-slim`) with the pruned diff and the
-Overrides below, format per the pipeline's Aggregation stage, then stop.
+Overrides below, format per the pipeline's Aggregation stage, then stop unless the Size gate
+says to escalate.
 
 ## Overrides
 

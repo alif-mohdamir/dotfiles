@@ -8,9 +8,9 @@ supplies": the diff, the slim target, and any per-context overrides.
 
 # Review pipeline
 
-Stages below run in order: prune, size gate, triage, agent selection, review, validation,
-aggregation. The calling skill has already captured the diff and defines two things this
-file refers to:
+Stages below run in order: prune, risk check, size gate, triage, agent selection, review,
+validation, aggregation. The calling skill has already captured the diff and defines two
+things this file refers to:
 
 - **Slim target**: what the size gate hands small diffs to.
 - **Overrides**: per-context rules (for example, which tree to read from) that win over
@@ -21,7 +21,7 @@ description, such as comments on a linked ticket. Each one is a check the diff m
 
 ## Prune skip-noise
 
-Before the size gate and triage, remove these from the diff and list them in triage as
+Before every later stage, remove these from the diff and list them in triage as
 `Skipped: <path>`:
 
 - `vendor/`, `node_modules/`, `dist/`, `build/`, `.next/`
@@ -31,29 +31,50 @@ Before the size gate and triage, remove these from the diff and list them in tri
 
 Sub-agents receive the pruned diff only.
 
-## Risk signals
+## Risk check
 
-The changes where a missed defect costs the most. Other stages name entries from this list
-instead of repeating it.
+The signals below mark changes where a missed defect costs the most. Other stages name
+entries from this list instead of repeating it.
+
+Mark each signal that a changed line of production code or executable config triggers.
+Judge what the line does: a path match alone triggers nothing (`tokenizer.go` is not auth
+code), and changes confined to tests, docs, or comments trigger none. Record the result in
+triage as `Risk signals: <names>|none`.
 
 - **auth**: authn, authz, session, crypto, or secret handling.
-- **validation**: validation of untrusted input.
+- **validation**: validation of untrusted input, or a new external input surface.
 - **data writes**: persistent data writes or deletes.
 - **money**: money or billing.
 - **migrations**: schema or data migrations.
+- **wire formats**: a serialized or persisted format that another version or service
+  reads, such as token payloads, stored records, or public API shapes.
+- **destructive ops**: irreversible operations in any language, shell included: `rm -rf`,
+  overwrites outside the repo, force pushes, `DROP` or `TRUNCATE`.
+- **CI secrets**: CI or deploy config that touches secrets, permissions, or release steps.
+- **concurrency**: changes to locking, transaction boundaries, or retry or idempotency
+  logic. Plain async or goroutine use does not count.
 
 ## Size gate
 
 Decide slim vs full by scope, not line count alone. Every count below is measured on the
 **pruned** diff: exclude anything Prune skip-noise removed.
 
-- **<50 changed lines**: always take the **Slim target**.
+- **Any risk signal**: always continue with the full pipeline, whatever the size.
+- **<50 changed lines**: take the **Slim target**.
 - **>200 changed lines**: always continue with the full pipeline.
 - **50–200 changed lines**: Slim target if localized (≤3 files, single subsystem, one type
   of change: refactor, rename, isolated bug fix, doc/comment). Otherwise full pipeline.
   Escalate to full if the diff touches multiple subsystems, mixes concerns (logic +
-  security + tests), adds new business logic or public APIs, or modifies code under the
-  **auth**, **data writes**, or **validation** risk signals.
+  security + tests), or adds new business logic or public APIs.
+
+Open the review, on either path, with the decision and its reason, for example
+`Depth: full (risk: auth)` or `Depth: slim (no risk signals, 32 lines)`, so the user can
+overrule it.
+
+If the Slim target's output opens with a risk-signal warning, discard that output and
+continue with the full pipeline, opening with `Depth: full (slim reviewer flagged risk:
+<names>)`. Add the slim reviewer's signal names to the triage `Risk signals` record before
+Agent selection reads it.
 
 ## Triage
 
@@ -97,13 +118,13 @@ override this stage and run every agent unconditionally.
 - Path matches `auth|authn|authz|crypto|session|token|password|secret|sql|exec|sanitize|validate|cors|csrf|jwt|oauth|webhook|cookie|tls|x509`.
 - Added lines touch `os/exec`, `database/sql`, raw SQL, `eval`, `unsafe`, template rendering with user input, deserialization, file path joins from request data, or new HTTP/RPC handlers.
 - New external input surface (request body, query param, header, env var from untrusted source).
-- Size-gate escalation cites the **auth**, **validation**, or **data writes** risk signal. Security is forced on regardless of keyword match.
+- Risk check marked **auth**, **validation**, **data writes**, **CI secrets**, or **destructive ops**. Security is forced on regardless of keyword match.
 
 **Run Test Coverage if any of**:
 
 - Net-new function, method, or public API in non-test, non-doc files.
 - New or modified branching, business logic, error handling, or validation in production code.
-- Code under any of the **auth**, **validation**, **data writes**, **money**, or **migrations** risk signals.
+- Risk check marked any of **auth**, **validation**, **data writes**, **money**, or **migrations**.
 - Size gate chose full because the diff mixes concerns or adds business logic.
 
 **Skip Test Coverage when**: comment/doc-only, pure rename/move, formatting, dependency

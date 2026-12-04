@@ -7,8 +7,8 @@ allowed-tools: Agent Bash Read Grep Glob
 
 # Review Working Copy Changes
 
-Orchestrate a code review of uncommitted changes via 4 parallel sub-agents (3 specialists
-plus 1 generalist) and a validator.
+Orchestrate a code review of uncommitted changes. When the size gate picks the full
+pipeline, 4 parallel sub-agents (3 specialists plus 1 generalist) and a validator run.
 
 **Read `~/.claude/review-pipeline.md` now** and run its stages against the diff below. This
 file supplies only what is specific to reviewing the working copy.
@@ -25,13 +25,13 @@ matches `jj diff`:
 ## Slim target
 
 Launch the `review-slim` agent (`subagent_type: review-slim`) with the pruned diff, format
-per the pipeline's Aggregation stage, then stop.
+per the pipeline's Aggregation stage, then stop unless the Size gate says to escalate.
 
 ## Overrides
 
 - **Skip the pipeline's Agent selection stage.** Run all four agents unconditionally:
   Bugs & Logic, Security, Test Coverage, Generalist. Uncommitted work is the cheapest place
-  to catch a security or coverage gap, so nothing is gated here. Triage still records the
-  diff summary.
+  to catch a security or coverage gap, so no agent is gated here. The risk check and size
+  gate still apply, and Triage still records the diff summary.
 - No change description exists for uncommitted work. Skip the parts of Triage and
   Aggregation that compare the diff against one.

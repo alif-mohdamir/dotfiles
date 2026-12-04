@@ -74,9 +74,10 @@ Probed jj-first (colocated repos have both `.jj` and `.git`):
 
 ## Isolated checkout (review root)
 
-Create this before the size gate so both slim and full paths read from it. Check the PR head
-into an isolated worktree/workspace (per **VCS**) so reads never hit a diverged working
-copy. The **review root** is its absolute path (`dir`); all Read/Grep/Glob/blame target it.
+Create this before the risk check so it and both slim and full paths read from it. Check
+the PR head into an isolated worktree/workspace (per **VCS**) so reads never hit a
+diverged working copy. The **review root** is its absolute path (`dir`); all
+Read/Grep/Glob/blame target it.
 **Persistent**: reuse if it exists, create if not, never tear down. Set `repo` (the repo
 root's directory name), `slug`, `dir` (`../.pr-review-$repo-$slug`), `number`, and
 `headRefName` from **PR metadata** (forks: use `headRefOid` for `headRefName`). The `$repo`
@@ -117,8 +118,9 @@ stale against base).
 
 Launch the `review-slim` agent (`subagent_type: review-slim`) with the pruned PR diff, the
 PR description, and the review root. Apply the **Overrides** below to it as well, format per
-the pipeline's Aggregation stage, then stop. Do **not** invoke the `review-diff-slim` skill:
-it recomputes a local branch diff against the working copy, not the PR head.
+the pipeline's Aggregation stage, then stop unless the Size gate says to escalate. Do
+**not** invoke the `review-diff-slim` skill: it recomputes a local branch diff against the
+working copy, not the PR head.
 
 ## Overrides
 

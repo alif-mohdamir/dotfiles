@@ -33,7 +33,15 @@ Rules:
 - Pre-existing check before suppressing: if the line is inside an added (`+`) hunk → introduced, do not suppress. Otherwise check via `git blame -L` (or `jj file annotate -r '..@-'`). Pre-existing low/med → suppress; pre-existing high → keep and tag `[pre-existing]`.
 - Do not self-filter beyond pre-existing suppression.
 - "None." if nothing survives filtering in a category. No invented nitpicks.
-- Max one Read per referenced file. Beyond the files the diff touches, read only the contract counterpart described above.
+- Max one Read per referenced file. Beyond the files the diff touches, read only the contract counterpart described above and the pipeline file named under Risk check.
+
+## Risk check
+
+Before reviewing, read the Risk check section of `~/.claude/review-pipeline.md` and apply it to the diff. If any signal fires, open your output with one line naming the signals and the full-pipeline skill for this diff source: `review-wc` for uncommitted work, `review-diff` for a branch, `review-pr` for a pull request. The warning line precedes whatever format the invoking skill sets. Then review as usual.
+
+On the orchestrated path this repeats the pipeline's check as a backstop. The -slim skills have no other check.
+
+## Output
 
 Before output:
 - **Subsumption**: if one fix necessarily addresses another, merge the subsumed finding into the parent with an inline note.

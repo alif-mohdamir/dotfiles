@@ -101,15 +101,15 @@ the PR head into an isolated worktree/workspace (per **VCS**) so reads never hit
 diverged working copy. The **review root** is its absolute path (`dir`); all
 Read/Grep/Glob/blame target it.
 **Persistent**: reuse if it exists, create if not, never tear down. Set `repo` (the repo
-root's directory name), `slug`, `dir` (`../.pr-review-$repo-$slug`), `number`, and
-`headRefName` from **PR metadata** (forks: use `headRefOid` for `headRefName`). The `$repo`
-segment disambiguates checkouts from different repos that land as siblings of the same
-parent directory.
+root's directory name), `slug`, `dir` (`.pr-review-$repo-$slug` beside the repo root),
+`number`, and `headRefName` from **PR metadata** (forks: use `headRefOid` for
+`headRefName`). The `$repo` segment disambiguates checkouts from different repos that land
+as siblings of the same parent directory.
 
 **git**:
 ```bash
-repo=$(basename "$(git rev-parse --show-toplevel)")
-slug=${headRefName//\//-}; dir="../.pr-review-$repo-$slug"
+top=$(git rev-parse --show-toplevel); repo=$(basename "$top")
+slug=${headRefName//\//-}; dir="$(dirname "$top")/.pr-review-$repo-$slug"
 git fetch origin "pull/$number/head"
 head=$(git rev-parse FETCH_HEAD)                       # FETCH_HEAD is per-worktree; $dir has its own
 if git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
@@ -122,8 +122,8 @@ fi
 
 **jj**:
 ```bash
-repo=$(basename "$(jj root)")
-slug=${headRefName//\//-}; dir="../.pr-review-$repo-$slug"
+top=$(jj root); repo=$(basename "$top")
+slug=${headRefName//\//-}; dir="$(dirname "$top")/.pr-review-$repo-$slug"
 jj git fetch
 if jj workspace list | grep -q "^$slug:"; then
   jj -R "$dir" workspace update-stale 2>/dev/null      # de-stale

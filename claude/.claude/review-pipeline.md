@@ -126,6 +126,7 @@ override this stage and run every agent unconditionally.
 - New or modified branching, business logic, error handling, or validation in production code.
 - Risk check marked any of **auth**, **validation**, **data writes**, **money**, or **migrations**.
 - Size gate chose full because the diff mixes concerns or adds business logic.
+- Added or changed test cases, including in a diff confined to tests.
 
 **Skip Test Coverage when**: comment/doc-only, pure rename/move, formatting, dependency
 bump with no call-site change, or refactor with no new branches where existing tests still
